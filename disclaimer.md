@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Disclaimer
-description: Legal disclaimer and important information for readers of Kenya MMF Calculator.
+description: Legal disclaimer for Kenya MMF Calculator, including financial information, calculators, business plans and reports.
 permalink: /disclaimer/
 robots: noindex, nofollow
 sitemap: false
@@ -35,7 +35,7 @@ The site does not provide regulated investment services, portfolio management, b
 
 ## No Professional Relationship
 
-Your use of this website does **not** create any advisor–client, fiduciary, or professional relationship between you and the site owner, authors, contributors, or affiliates.
+Browsing or using the informational content on this website does **not** create any advisor–client, fiduciary, or professional relationship between you and the site owner, authors, contributors, or affiliates. Purchasing a business plan or report does not establish a financial advisory or fiduciary relationship; any agreed service obligations remain applicable.
 
 Any decisions you make based on information found on this site are made **solely at your own discretion and risk**.
 
@@ -119,6 +119,27 @@ Any calculators, projections, examples, or interactive tools provided on this we
 Users are solely responsible for verifying assumptions and outcomes before making financial decisions.
 ---
 
+## Business Plans and Reports
+
+All business plans, feasibility reports, market research and related documents provided by Kenya MMF Calculator, whether free, purchased or prepared to a client's specifications, are intended as **planning and informational resources only**. They are not a guarantee of business viability, commercial success or financial performance, and do not constitute professional financial, legal, tax or accounting advice.
+
+While reasonable care is taken in preparing these documents, cost estimates, market information, revenue forecasts, profit projections, cash flow estimates and other figures are based on available information, assumptions and, where applicable, details supplied by the client. Their accuracy, completeness and continued relevance cannot be guaranteed. Actual costs, market conditions and business results may differ substantially from the estimates provided.
+
+We do not guarantee:
+
+- Business profitability, revenue, growth or return on investment.
+- The accuracy of projected startup or operating costs, supplier prices or market demand.
+- Approval of loan applications, investor funding, licences, permits or other regulatory approvals.
+- The suitability or success of a proposed business in any particular location or circumstances.
+
+Clients are responsible for independently verifying figures, supplier quotations, local market conditions, regulatory requirements and other assumptions before committing funds, submitting documents to third parties or implementing a business plan. Where appropriate, clients should obtain advice from suitably qualified professionals.
+
+The decision to start, finance, expand or operate a business remains the client's responsibility. To the fullest extent permitted by law, Kenya MMF Calculator is not responsible for business losses, debts, failed ventures, funding rejections or other adverse outcomes resulting from reliance on or implementation of a business plan or report.
+
+Nothing in this section excludes any liability or obligation that cannot lawfully be excluded, or limits any mandatory rights under applicable law.
+
+---
+
 ## Limitation of Liability
 
 To the fullest extent permitted by law, Kenya MMF Calculator and its owners shall not be liable for any direct, indirect, incidental, or consequential losses arising from:
@@ -126,8 +147,10 @@ To the fullest extent permitted by law, Kenya MMF Calculator and its owners shal
 - Use of this website  
 - Reliance on information provided  
 - Investment decisions made based on content  
+- Reliance on or implementation of business plans, reports, forecasts or estimates  
+- Business, funding or operational decisions made using these materials
 
-Use of this website is entirely **at your own risk**.
+Use of this website and reliance on its informational and planning materials are entirely **at your own risk**, subject to applicable law. Nothing in this disclaimer excludes or restricts liability, service obligations or statutory rights that cannot lawfully be excluded or restricted.
 
 ---
 
