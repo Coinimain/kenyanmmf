@@ -543,38 +543,133 @@ def crop_summary_text(page2: Path, tmpdir: Path) -> str:
     return run(["tesseract", str(crop), "stdout", "-l", "eng", "--psm", "11"]).stdout
 
 
-def parse_summary(page2: Path, tmpdir: Path, source: str, as_of: date) -> dict[str, str]:
-    text = crop_summary_text(page2, tmpdir)
-    tokens = re.findall(r"(?<!\w)\d[\d,]*(?:\.\d+)?", text)
 
-    # Expected sequence: market cap today/previous, shares today/previous,
-    # turnover today/previous, total deals today/previous.
-    if len(tokens) < 8:
-        raise ValueError(f"market-summary OCR recovered only {len(tokens)} numeric values")
+def _read_nse_summary_cell(
+    page2: Path, tmpdir: Path, label: str, column: str,
+) -> float:
+    """Read one NSE summary value, checking agreement across OCR modes.
 
-    market_cap = parse_market_cap(tokens[0])
-    previous_market_cap = parse_market_cap(tokens[1])
-    remaining = [parse_num(token) for token in tokens[2:8]]
+    The figures occupy separate boxed rows in the page-two daily price list.
+    Reading each box prevents incidental numbers from the surrounding index or
+    corporate-actions tables from shifting all the summary fields.
+    """
+    from collections import Counter
 
-    if market_cap is None or previous_market_cap is None or any(v is None for v in remaining):
-        raise ValueError("market-summary OCR contained an invalid numeric value")
+    # Relative coordinates in the NSE 2480x3507 page-image template.
+    # Top and bottom are chosen to include only each row's numeric value.
+    row_limits = {
+        "market_cap": (0.307, 0.323),
+        "shares": (0.353, 0.370),
+        "turnover": (0.398, 0.416),
+        "deals": (0.445, 0.461),
+    }
+    column_limits = {
+        "today": (0.720, 0.818),
+        "previous": (0.818, 0.908),
+    }
+    if label not in row_limits or column not in column_limits:
+        raise ValueError(f"Unknown NSE summary cell: {label}/{column}")
 
-    if not (100 <= market_cap < 100_000 and 100 <= previous_market_cap < 100_000):
+    width, height = image_dimensions(page2)
+    ystart, yend = row_limits[label]
+    xstart, xend = column_limits[column]
+    x0, x1 = int(width * xstart), int(width * xend)
+    y0, y1 = int(height * ystart), int(height * yend)
+    crop = tmpdir / f"nse-summary-{label}-{column}.png"
+    run([
+        imagemagick_tool(), str(page2),
+        "-crop", f"{x1-x0}x{y1-y0}+{x0}+{y0}",
+        "+repage", "-resize", "300%", str(crop),
+    ])
+
+    values: list[float] = []
+    raw_by_mode: list[str] = []
+    for psm in (3, 6, 7, 11):
+        raw = run([
+            "tesseract", str(crop), "stdout", "-l", "eng",
+            "--psm", str(psm), "-c",
+            "tessedit_char_whitelist=0123456789,.",
+        ]).stdout
+        raw = "".join(raw.split())
+        raw_by_mode.append(f"psm{psm}={raw!r}")
+
+        # Require complete, well-formatted figures, not partial tokens.
+        if label == "market_cap":
+            good = re.fullmatch(r"(?:[0-9]{1,2},[0-9]{3}|[0-9]{4,5})\.[0-9]{3}", raw)
+        elif label == "deals":
+            good = re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,7})", raw)
+        else:
+            good = re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{5,12})", raw)
+        if not good:
+            continue
+        value = parse_num(raw)
+        if value is None or value <= 0:
+            continue
+        if label == "market_cap" and not (500 <= value < 100_000):
+            continue
+        values.append(value)
+
+    counts = Counter(values)
+    if not counts or max(counts.values()) < 2:
         raise ValueError(
-            f"market capitalisation outside expected KES-billion range: "
-            f"{market_cap}, {previous_market_cap}"
+            f"Cannot verify NSE summary {label}/{column} after cell OCR: "
+            + ", ".join(raw_by_mode)
         )
+    top_votes = max(counts.values())
+    winners = [v for v, votes in counts.items() if votes == top_votes]
+    if len(winners) != 1:
+        raise ValueError(
+            f"Conflicting NSE summary OCR readings for {label}/{column}: "
+            + ", ".join(raw_by_mode)
+        )
+    return winners[0]
 
-    a = [market_cap, previous_market_cap, *remaining]
+
+def parse_summary(page2: Path, tmpdir: Path, source: str, as_of: date) -> dict[str, str]:
+    """Extract independently validated NSE daily summary cells.
+
+    Do not silently reuse yesterday's *today* values or reconstruct a missing
+    market cap. Existing reconcile_summary_previous() can still correct a
+    redundant previous-session field against the stored prior session.
+    """
+    keys = ["market_cap", "shares", "turnover", "deals"]
+    cells = {
+        key: {
+            col: _read_nse_summary_cell(page2, tmpdir, key, col)
+            for col in ("today", "previous")
+        }
+        for key in keys
+    }
+    cap = cells["market_cap"]["today"]
+    previous_cap = cells["market_cap"]["previous"]
+    if not (500 <= cap < 100_000 and 500 <= previous_cap < 100_000):
+        raise ValueError(
+            f"NSE market capitalization outside safe range: {cap}, {previous_cap}"
+        )
+    # Catch gross OCR errors without imposing a precise market movement limit.
+    if cap < previous_cap / 2 or cap > previous_cap * 2:
+        raise ValueError(
+            f"Market capitalization change looks implausible: {cap}, {previous_cap}"
+        )
+    print(
+        f"Verified NSE market summary from individual cells: "
+        f"cap {cap:,.3f} / {previous_cap:,.3f} KES bn; "
+        f"shares {int(cells['shares']['today']):,}; "
+        f"turnover {int(cells['turnover']['today']):,}; "
+        f"deals {int(cells['deals']['today']):,}."
+    )
     return {
         "Date": as_of.isoformat(),
-        "Market Capitalization (KES bn)": fmt_number(a[0], 3),
-        "Previous Market Capitalization (KES bn)": fmt_number(a[1], 3),
-        "Shares Traded": str(int(a[2])), "Previous Shares Traded": str(int(a[3])),
-        "Equity Turnover (KES)": str(int(a[4])), "Previous Equity Turnover (KES)": str(int(a[5])),
-        "Total Deals": str(int(a[6])), "Previous Total Deals": str(int(a[7])), "Source": source,
+        "Market Capitalization (KES bn)": fmt_number(cap, 3),
+        "Previous Market Capitalization (KES bn)": fmt_number(previous_cap, 3),
+        "Shares Traded": str(int(cells["shares"]["today"])),
+        "Previous Shares Traded": str(int(cells["shares"]["previous"])),
+        "Equity Turnover (KES)": str(int(cells["turnover"]["today"])),
+        "Previous Equity Turnover (KES)": str(int(cells["turnover"]["previous"])),
+        "Total Deals": str(int(cells["deals"]["today"])),
+        "Previous Total Deals": str(int(cells["deals"]["previous"])),
+        "Source": source,
     }
-
 
 def validate_date(words: list[OCRWord], as_of: date) -> None:
     text = " ".join(w.text for w in words if w.top < 350)
