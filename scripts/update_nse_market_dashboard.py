@@ -544,6 +544,114 @@ def crop_summary_text(page2: Path, tmpdir: Path) -> str:
 
 
 
+
+def _nse_summary_layout(page2: Path, tmpdir: Path) -> dict | None:
+    """Locate NSE's four stacked grey summary headers in the right-hand panel.
+
+    This detects the *actual* vertical position of the four summary tables,
+    which can shift when the daily-price-list template gains a new security.
+    Uses ImageMagick's RGB output; no Pillow/OpenCV dependency is required.
+    Results are cached within the current processing run.
+    """
+    import json
+    import subprocess
+
+    cache = tmpdir / "nse-summary-layout.json"
+    if cache.is_file():
+        return json.loads(cache.read_text(encoding="utf-8"))
+
+    width, height = image_dimensions(page2)
+    sw, sh = max(1, round(width / 4)), max(1, round(height / 4))
+    proc = subprocess.run(
+        [imagemagick_tool(), str(page2), "-resize", f"{sw}x{sh}!",
+         "-depth", "8", "rgb:-"],
+        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=75,
+    )
+    pixels = proc.stdout
+    if len(pixels) != sw * sh * 3:
+        raise ValueError(
+            f"Unexpected summary image scan length: {len(pixels)}; "
+            f"expected {sw * sh * 3}"
+        )
+
+    # Grey table headers are broad horizontal rectangles in the right 1/3
+    # of the page; filter out the ordinary black grid lines and colored rows.
+    groups = []
+    for y in range(int(sh * .17), int(sh * .74)):
+        xs = []
+        for x in range(int(sw * .63), int(sw * .97)):
+            i = (y * sw + x) * 3
+            r, g, b = pixels[i], pixels[i+1], pixels[i+2]
+            if 100 <= r <= 160 and abs(r-g) <= 9 and abs(r-b) <= 9:
+                xs.append(x)
+        if len(xs) < sw * .13 or xs[-1] - xs[0] < sw * .14:
+            continue
+        if not groups or y - groups[-1][-1][0] > 2:
+            groups.append([])
+        groups[-1].append((y, min(xs), max(xs)))
+
+    bands = []
+    for group in groups:
+        if len(group) < 3:
+            continue
+        bands.append((
+            group[0][0] / sh,
+            group[-1][0] / sh,
+            min(item[1] for item in group) / sw,
+            max(item[2] for item in group) / sw,
+        ))
+
+    # These four tables should have similar left/right edges and near-equal
+    # row spacing. Do not guess at positions if the geometry is ambiguous.
+    candidates = []
+    for j in range(len(bands)-3):
+        b = bands[j:j+4]
+        gaps = [b[k+1][0] - b[k][0] for k in range(3)]
+        if not all(.030 <= gap <= .075 for gap in gaps):
+            continue
+        if max(gaps) - min(gaps) > .018:
+            continue
+        if max(v[2] for v in b) - min(v[2] for v in b) > .025:
+            continue
+        if max(v[3] for v in b) - min(v[3] for v in b) > .025:
+            continue
+        if not all(.14 <= v[3] - v[2] <= .28 for v in b):
+            continue
+        candidates.append(b)
+
+    if len(candidates) != 1:
+        print(f"Warning: NSE summary panel detection found "
+              f"{len(candidates)} candidate layouts, grey bands={bands[:12]}; "
+              "falling back to fixed coordinates.")
+        cache.write_text("null", encoding="utf-8")
+        return None
+
+    selected = candidates[0]
+    gaps = [selected[k+1][0] - selected[k][0] for k in range(3)]
+    step = sorted(gaps)[1]
+    left = sum(v[2] for v in selected) / 4
+    right = sum(v[3] for v in selected) / 4
+    mid = left + .545 * (right-left)
+    keys = ("market_cap", "shares", "turnover", "deals")
+    result = {
+        "rows": {
+            key: [band[0] + .50 * step, band[0] + .85 * step]
+            for key, band in zip(keys, selected)
+        },
+        "columns": {
+            "today": [left + .002, mid],
+            "previous": [mid, right + .006],
+        },
+    }
+    print(
+        "Auto-located NSE summary panel: "
+        + ", ".join(f"{key} y={result['rows'][key][0]:.4f}"
+                    for key in keys)
+        + f"; x={left:.4f}-{right:.4f}"
+    )
+    cache.write_text(json.dumps(result), encoding="utf-8")
+    return result
+
 def _read_nse_summary_cell(
     page2: Path, tmpdir: Path, label: str, column: str,
 ) -> float:
@@ -569,6 +677,12 @@ def _read_nse_summary_cell(
     }
     if label not in row_limits or column not in column_limits:
         raise ValueError(f"Unknown NSE summary cell: {label}/{column}")
+
+    # Use image-derived positions; fixed values remain a fail-safe fallback.
+    layout = _nse_summary_layout(page2, tmpdir)
+    if layout:
+        row_limits = layout["rows"]
+        column_limits = layout["columns"]
 
     width, height = image_dimensions(page2)
     ystart, yend = row_limits[label]
