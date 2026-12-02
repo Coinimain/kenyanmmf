@@ -80,13 +80,15 @@ Actual results may differ materially due to market volatility, regulatory change
 
 ---
 
-## Affiliate & Advertising Disclosure
+## Affiliate, Referral & Advertising Disclosure
 
-This website may contain **affiliate links**, advertisements, or sponsored content.
+This website may contain **affiliate links, referral links**, advertisements, or sponsored content.
 
-This means we may earn a commission if you click on certain links or make purchases through them, **at no additional cost to you**.
+Kenya MMF Calculator may receive commissions, referral rewards or other compensation when readers click qualifying links, make purchases, register for services, apply for jobs or complete other qualifying actions under a third party's programme terms. Such compensation does not in itself result in an additional charge to you.
 
-Affiliate relationships do **not influence editorial content**, rankings, or opinions expressed on this website.
+Referral links do not guarantee acceptance, employment, project placement, earnings or eligibility for any third-party service. All applications and transactions remain subject to the relevant provider's terms and requirements.
+
+Affiliate and referral relationships do **not influence editorial content**, rankings, or opinions expressed on this website.
 
 ---
 
