@@ -467,3 +467,40 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Automatic dark mode: follows the device preference. */
+@media (prefers-color-scheme: dark) {
+.special-funds-page__nav a,
+.special-funds-copy a { color: var(--dark-green-text); }
+.special-funds-hero { background: linear-gradient(135deg, #19291f 0%, #171719 72%); }
+.special-funds-hero__eyebrow,
+.special-funds-calculator__kicker { color: var(--dark-green-text); }
+.special-funds-hero > p:not(.special-funds-hero__eyebrow) { color: #b8c1d1; }
+.special-funds-calculator { background: #171719; }
+.special-funds-calculator__data-status { border: 1px solid #414141; background: #19291f; color: #81cf91; }
+.special-funds-calculator__data-status[data-state="error"] { border-color: #414141; background: #35201f; color: #ff8066; }
+.special-funds-calculator__field label { color: #81cf91; }
+.special-funds-calculator__field input,
+.special-funds-calculator__field select { border: 1px solid #414141; background: #171719; color: #81cf91; }
+.special-funds-calculator__field select:disabled { background: #19291f; color: #b8c1d1; }
+.special-funds-calculator__rate-source { color: #b8c1d1; }
+.special-funds-calculator__help { color: #b8c1d1; }
+.special-funds-calculator__fund-disclosure { border: 1px solid #414141; background: #19291f; }
+.special-funds-calculator__fund-summary { color: #81cf91; }
+.special-funds-calculator__fund-summary::after { color: #81cf91; }
+.special-funds-calculator__fund-details { border-top: 1px solid #414141; }
+.special-funds-calculator__detail-label { color: #b8c1d1; }
+.special-funds-calculator__detail-value { color: #81cf91; }
+.special-funds-calculator__validation { border: 1px solid #414141; background: #35201f; color: #ff8066; }
+.special-funds-calculator__results { border: 1px solid #414141; background: #19291f; }
+.special-funds-calculator__empty-result { color: #b8c1d1; }
+.special-funds-calculator__result-label { color: #b8c1d1; }
+.special-funds-calculator__result-value { color: var(--dark-green-text); }
+.special-funds-calculator__result-conversion { color: #b8c1d1; }
+.special-funds-calculator__result-rate { background: #19291f; color: #81cf91; }
+.special-funds-calculator__result-card { border: 1px solid #414141; background: #171719; }
+.special-funds-calculator__result-card-label { color: #b8c1d1; }
+.special-funds-calculator__result-card-value { color: #e3eaf5; }
+.special-funds-calculator__result-note { color: #b8c1d1; }
+}

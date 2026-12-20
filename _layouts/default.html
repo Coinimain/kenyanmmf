@@ -190,10 +190,14 @@
   .post-title { margin: 0; font-size: 28px; line-height: 1.2; }
   .post-date { margin: 6px 0 0; font-size: 13px; opacity: .8; }
   .post-hero img { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; }
+    body { color: #e3eaf5; background: #1f1f21; }
+  }
 </style>
 
   <!-- Main CSS (non-blocking load) -->
-  {% assign cssv = "20260912" %}
+  {% assign cssv = "20261220-dark" %}
   <link rel="preload" as="style" href="{{ '/style.css' | relative_url }}?v={{ cssv }}">
   <link rel="stylesheet" href="{{ '/style.css' | relative_url }}?v={{ cssv }}" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="{{ '/style.css' | relative_url }}?v={{ cssv }}"></noscript>

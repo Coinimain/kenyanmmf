@@ -3,3 +3,38 @@
 .nse-chart-empty[hidden] {
   display: none;
 }
+
+
+/* Automatic dark mode: follows the device preference. */
+@media (prefers-color-scheme: dark) {
+.nse-dashboard__nav { color: #b8c1d1; }
+.nse-dashboard__nav a { color: var(--dark-green-text); }
+.nse-dashboard__eyebrow,.nse-section-heading__kicker { color: var(--dark-green-text); }
+.nse-dashboard__hero>p:not(.nse-dashboard__eyebrow) { color: #b8c1d1; }
+.nse-dashboard__date { background: #111111; color: #b8c1d1; }
+.nse-dashboard__status { color: #b8c1d1; }
+.nse-stat-card { background: #111111; }
+.nse-stat-card span { color: #b8c1d1; }
+.nse-stat-card strong { color: #e3eaf5; }
+.nse-stat-card small { color: #b8c1d1; }
+.nse-mover-card { background: #111111; }
+.nse-mover-list li { border-top: 1px solid #414141; }
+.nse-mover-name { color: #b8c1d1; }
+.nse-change--up { color: #81cf91; }
+.nse-change--down { color: #ff8066; }
+.nse-change--flat { color: #b8c1d1; }
+.nse-index-card { background: #111111; }
+.nse-index-card span { color: #b8c1d1; }
+.nse-chart-controls label { color: #b8c1d1; }
+.nse-chart-controls select,.nse-table-controls select,.nse-table-controls input { border: 1px solid #414141; background: #111111; color: #e3eaf5; }
+.nse-chart-wrap { background: #111111; }
+.nse-chart-empty { color: #b8c1d1; }
+.nse-table-wrap { background: #111111; }
+.nse-price-table th,.nse-price-table td { border-bottom: 1px solid #414141; }
+.nse-price-table th { background: #111111; color: #b8c1d1; }
+.nse-price-table tbody tr:hover { background: #19291f; }
+.nse-security-name { color: #e3eaf5; }
+.nse-security-meta { color: #b8c1d1; }
+.nse-table-count { color: #b8c1d1; }
+.nse-dashboard__copy p { color: #b8c1d1; }
+}

@@ -304,6 +304,7 @@ function generateComparisonChart() {
   const year = now.getFullYear();
   const ctx = canvas.getContext("2d");
 
+  const darkTheme = window.matchMedia("(prefers-color-scheme: dark)");
   window.mmfChartInstance = new Chart(ctx, {
     type: "bar",
     data: {
@@ -323,7 +324,7 @@ function generateComparisonChart() {
       maintainAspectRatio: false,
       plugins: {
         legend: { display: false },
-        title: { display: true, text: `Top MMF Providers (${month} ${year})` },
+        title: { display: true, color: () => darkTheme.matches ? "#e3eaf5" : Chart.defaults.color, text: `Top MMF Providers (${month} ${year})` },
         tooltip: {
           callbacks: {
             label(ctx) {
@@ -333,9 +334,12 @@ function generateComparisonChart() {
         },
       },
       scales: {
+        x: { ticks: { color: () => darkTheme.matches ? "#b8c1d1" : Chart.defaults.color }, grid: { color: () => darkTheme.matches ? "#414141" : Chart.defaults.borderColor } },
         y: {
+          ticks: { color: () => darkTheme.matches ? "#b8c1d1" : Chart.defaults.color },
+          grid: { color: () => darkTheme.matches ? "#414141" : Chart.defaults.borderColor },
           beginAtZero: true,
-          title: { display: true, text: "Annualized Return (%)" },
+          title: { display: true, color: () => darkTheme.matches ? "#b8c1d1" : Chart.defaults.color, text: "Annualized Return (%)" },
         },
       },
     },
@@ -521,3 +525,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   window.addEventListener("orientationchange", updateTableOverflowHints);
 })();
 
+
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => window.mmfChartInstance?.update());

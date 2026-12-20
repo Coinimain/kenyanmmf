@@ -129,7 +129,8 @@
     const empty = $("nseChartEmpty");
     empty.hidden = points.length > 1;
     if (state.chart) state.chart.destroy();
-    state.chart = new Chart($("nseHistoryChart"), { type:"line", data:{ labels:points.map(p => p.date), datasets:[{ label, data:points.map(p => p.value), borderWidth:2, pointRadius:points.length > 60 ? 0 : 2, tension:.15 }] }, options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, plugins:{legend:{display:false}}, scales:{x:{ticks:{maxTicksLimit:8}},y:{beginAtZero:false}} } });
+    const darkTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    state.chart = new Chart($("nseHistoryChart"), { type:"line", data:{ labels:points.map(p => p.date), datasets:[{ label, data:points.map(p => p.value), borderWidth:2, pointRadius:points.length > 60 ? 0 : 2, tension:.15 }] }, options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, plugins:{legend:{display:false}}, scales:{x:{ticks:{maxTicksLimit:8,color:()=>darkTheme.matches?"#b8c1d1":Chart.defaults.color},grid:{color:()=>darkTheme.matches?"#414141":Chart.defaults.borderColor}},y:{beginAtZero:false,ticks:{color:()=>darkTheme.matches?"#b8c1d1":Chart.defaults.color},grid:{color:()=>darkTheme.matches?"#414141":Chart.defaults.borderColor}}} } });
   }
 
   async function init() {
@@ -148,6 +149,7 @@
       renderSummary(); renderMovers(); renderIndices(); renderFilters(); renderTable(); renderChart();
       $("nsePriceSearch").addEventListener("input", renderTable);
       $("nseSectorFilter").addEventListener("change", renderTable);
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => state.chart?.update());
       $("nseChartSeries").addEventListener("change", renderChart);
       $("nseChartRange").addEventListener("change", renderChart);
     } catch (error) {

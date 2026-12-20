@@ -452,3 +452,40 @@
   margin: 32px 0 36px;
   min-height: 1px;
 }
+
+
+/* Automatic dark mode: follows the device preference. */
+@media (prefers-color-scheme: dark) {
+.treasury-bond-page__nav { color: #b8c1d1; }
+.treasury-bond-page__nav a { color: var(--dark-green-text); }
+.treasury-bond-hero__eyebrow, .treasury-bond-calculator__kicker { color: var(--dark-green-text); }
+.treasury-bond-hero > p:not(.treasury-bond-hero__eyebrow) { color: #b8c1d1; }
+.treasury-bond-benchmark { border: 1px solid #414141; background: #19291f; color: #b8c1d1; }
+.treasury-bond-benchmark strong { color: #81cf91; }
+.treasury-bond-calculator { border: 1px solid #414141; background: #171719; }
+.treasury-bond-calculator__heading { border-bottom: 1px solid #414141; background: #171719; }
+.treasury-bond-calculator__data-status { border: 1px solid #414141; background: #19291f; color: #81cf91; }
+.treasury-bond-calculator__section { border: 1px solid #414141; background: #171719; }
+.treasury-bond-calculator__section legend { color: #e3eaf5; }
+.treasury-bond-calculator__field label, .treasury-bond-calculator__field-label { color: #b8c1d1; }
+.treasury-bond-calculator__field input, .treasury-bond-calculator__field select { border: 1px solid #414141; background: #171719; color: #8bbcff; }
+.treasury-bond-calculator__help { color: #b8c1d1; }
+.treasury-bond-calculator__checkbox { color: #b8c1d1; }
+.treasury-bond-calculator__note { background: #352c1b; color: #ffc477; }
+.treasury-bond-calculator__error { border: 1px solid #414141; background: #35201f; color: #ff8066; }
+.treasury-bond-results { border: 1px solid #414141; background: #171719; }
+.treasury-bond-results__section { border-bottom: 1px solid #414141; }
+.treasury-bond-results__section-heading a { color: var(--dark-green-text); }
+.treasury-bond-results__item { border: 1px solid #414141; background: #171719; }
+.treasury-bond-results__item span { color: #b8c1d1; }
+.treasury-bond-results__item strong { color: #8bbcff; }
+.treasury-bond-results__item--strong { border-color: #414141; background: #19291f; }
+.treasury-bond-results__item--strong strong { color: #81cf91; }
+.treasury-bond-table th, .treasury-bond-table td { border-bottom: 1px solid #414141; }
+.treasury-bond-table th { background: #171719; color: #b8c1d1; }
+.treasury-bond-results__note { color: #b8c1d1; }
+.treasury-bond-copy { color: #b8c1d1; }
+.treasury-bond-copy h2 { color: #8bbcff; }
+.treasury-bond-copy a { color: var(--dark-green-text); }
+.treasury-bond-copy__callout { background: #19291f; }
+}
